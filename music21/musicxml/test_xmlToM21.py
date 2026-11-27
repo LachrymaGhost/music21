@@ -519,6 +519,29 @@ class Test(unittest.TestCase):
         self.assertEqual(str(MP.xmlTransposeToInterval(mxTranspose)),
                          '<music21.interval.Interval P-8>')
 
+    def testTransposeReplacesGuessedInstrumentDefault(self):
+        # https://github.com/cuthbertLab/music21/issues/2235
+        from music21 import converter
+        xml = '''<score-partwise version="4.0">
+            <part-list><score-part id="P1"><part-name>Trumpet in E</part-name>
+              <score-instrument id="P1-I1"><instrument-name>Trumpet in E</instrument-name>
+              </score-instrument>
+              <midi-instrument id="P1-I1"><midi-program>57</midi-program></midi-instrument>
+            </score-part></part-list>
+            <part id="P1"><measure number="1">
+              <attributes>
+                <divisions>1</divisions>
+                <transpose><diatonic>2</diatonic><chromatic>4</chromatic></transpose>
+              </attributes>
+              <note><pitch><step>D</step><octave>5</octave></pitch>
+                <duration>4</duration><type>whole</type></note>
+            </measure></part>
+        </score-partwise>'''
+        s = converter.parse(xml, format='musicxml')
+        instruments = s.parts[0].getElementsByClass(instrument.Instrument)
+        self.assertEqual(len(instruments), 1)
+        self.assertEqual(instruments[0].transposition.directedName, 'M3')
+
     def testInstrumentTranspositionB(self):
         from music21.musicxml import testPrimitive
         from music21 import converter
